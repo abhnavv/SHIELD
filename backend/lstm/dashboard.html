@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI BASED REAL-TIME LANDSLIDE AND FLOOD EARLY DETECTION | Monitoring Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --accent-green: #10b981;
+            --accent-red: #ef4444;
+            --accent-orange: #f59e0b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid var(--card-bg);
+        }
+
+        h1 { margin: 0; font-weight: 700; letter-spacing: -0.5px; }
+        .subtitle { color: var(--text-secondary); font-size: 0.9rem; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .metric-title { color: var(--text-secondary); font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 10px; }
+        .metric-value { font-size: 2rem; font-weight: 700; }
+        .metric-unit { font-size: 1rem; color: var(--text-secondary); font-weight: 400; }
+
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .status-safe { background-color: rgba(16, 185, 129, 0.1); color: var(--accent-green); }
+        .status-warning { background-color: rgba(245, 158, 11, 0.1); color: var(--accent-orange); }
+        .status-danger { background-color: rgba(239, 68, 68, 0.1); color: var(--accent-red); animation: pulse 2s infinite; }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+        }
+
+        .chart-container {
+            height: 300px;
+            width: 100%;
+        }
+
+        #prediction-text { margin-top: 10px; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <h1>AI BASED REAL-TIME LANDSLIDE AND FLOOD EARLY DETECTION</h1>
+                <div class="subtitle">Live Sensor Data Stream & AI Prediction</div>
+            </div>
+            <div>
+                <div id="connection-status" class="status-badge status-warning">Connecting...</div>
+            </div>
+        </header>
+
+        <div class="grid">
+            <div class="card">
+                <div class="metric-title">Vibration</div>
+                <div class="metric-value"><span id="val-vib">0.00</span> <span class="metric-unit">g</span></div>
+            </div>
+            <div class="card">
+                <div class="metric-title">Tilt Angle</div>
+                <div class="metric-value"><span id="val-tilt">0.00</span> <span class="metric-unit">deg</span></div>
+            </div>
+            <div class="card">
+                <div class="metric-title">Soil Moisture</div>
+                <div class="metric-value"><span id="val-moisture">0.0</span> <span class="metric-unit">%</span></div>
+            </div>
+        </div>
+
+        <div class="grid" style="grid-template-columns: 2fr 1fr;">
+            <div class="card">
+                <div class="metric-title">Live Sensor Trends (Last 30s)</div>
+                <div class="chart-container">
+                    <canvas id="sensorChart"></canvas>
+                </div>
+            </div>
+            <div class="card" style="display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center;">
+                <div class="metric-title">Risk Assessment</div>
+                <div id="risk-badge" class="status-badge status-safe" style="font-size: 2rem; padding: 15px 30px; margin: 20px 0;">SAFE</div>
+                <div id="prediction-text">Waiting for sufficient data...</div>
+                <div style="margin-top: 15px; font-size: 0.9rem; color: var(--text-secondary);">Probability: <span id="prob-val">0</span>%</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Chart Setup
+        const ctx = document.getElementById('sensorChart').getContext('2d');
+        const sensorChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: Array(30).fill(''),
+                datasets: [
+                    { label: 'Vibration', data: Array(30).fill(null), borderColor: '#10b981', tension: 0.4 },
+                    { label: 'Tilt', data: Array(30).fill(null), borderColor: '#f59e0b', tension: 0.4 },
+                    { label: 'Moisture', data: Array(30).fill(null), borderColor: '#3b82f6', tension: 0.4 }
+                ]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: false,
+                plugins: { legend: { labels: { color: '#94a3b8' } } },
+                scales: {
+                    y: { grid: { color: '#334155' }, ticks: { color: '#94a3b8' } },
+                    x: { display: false }
+                }
+            }
+        });
+
+        async function fetchData() {
+            try {
+                const response = await fetch('/status');
+                const data = await response.json();
+                
+                document.getElementById('connection-status').textContent = "SYSTEM ONLINE";
+                document.getElementById('connection-status').className = "status-badge status-safe";
+
+                // Update Big Numbers (Latest Reading)
+                if (data.latest_reading) {
+                    document.getElementById('val-vib').textContent = data.latest_reading.vibration.toFixed(3);
+                    document.getElementById('val-tilt').textContent = data.latest_reading.tilt.toFixed(2);
+                    document.getElementById('val-moisture').textContent = data.latest_reading.soil_moisture.toFixed(1);
+                }
+
+                // Update Chart (Buffer History)
+                if (data.buffer_history && data.buffer_history.length > 0) {
+                    const vibs = data.buffer_history.map(d => d[0]);
+                    const tilts = data.buffer_history.map(d => d[1]);
+                    const moists = data.buffer_history.map(d => d[2]);
+
+                    // Pad with nulls if buffer not full
+                    while (vibs.length < 30) { vibs.unshift(null); tilts.unshift(null); moists.unshift(null); }
+
+                    sensorChart.data.datasets[0].data = vibs;
+                    sensorChart.data.datasets[1].data = tilts;
+                    sensorChart.data.datasets[2].data = moists; // Normalized/Scaled might be needed for visibility
+                    sensorChart.update();
+                }
+
+                // Update Risk status
+                const riskBadge = document.getElementById('risk-badge');
+                const predText = document.getElementById('prediction-text');
+                const probVal = document.getElementById('prob-val');
+
+                if (data.prediction_ready) {
+                    const prob = data.last_prediction * 100;
+                    probVal.textContent = prob.toFixed(1);
+
+                    if (data.last_prediction > 0.5) {
+                        riskBadge.textContent = "DANGER";
+                        riskBadge.className = "status-badge status-danger";
+                        predText.textContent = "Landslide Conditions Detected!";
+                    } else {
+                        riskBadge.textContent = "SAFE";
+                        riskBadge.className = "status-badge status-safe";
+                        predText.textContent = "Conditions within normal parameters.";
+                    }
+                } else {
+                    riskBadge.textContent = "BUFFERING";
+                    riskBadge.className = "status-badge status-warning";
+                    predText.textContent = `Gathering data: ${data.buffer_size}/30`;
+                }
+
+            } catch (error) {
+                console.error('Fetch error:', error);
+                document.getElementById('connection-status').textContent = "OFFLINE";
+                document.getElementById('connection-status').className = "status-badge status-danger";
+            }
+        }
+
+        setInterval(fetchData, 1000);
+    </script>
+</body>
+</html>

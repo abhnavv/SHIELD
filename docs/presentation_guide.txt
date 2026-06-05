@@ -1,0 +1,45 @@
+SHIELD: AI-POWERED LANDSLIDE PREDICTION SYSTEM
+Project Presentation Guide & Technical Documentation
+
+1. PROJECT OVERVIEW
+SHIELD is a state-of-the-art disaster mitigation platform that uses Deep Learning (LSTM) and real-time sensor fusion to predict landslides up to 72 hours in advance. It features a futuristic, high-performance dashboard for monitoring environmental stability.
+
+2. CORE MENU BREAKDOWN & TECHNOLOGY
+
+- Main Dashboard (Real-Time Overview)
+  Functionality: Provides a "Single Pane of Glass" view of all critical metrics (Rainfall, River Levels, Soil Saturation).
+  Key Features: AI Risk Gauges (Probability %), Live Precipitation Trends, and System Health (Battery/Signal).
+  Technologies used: Recharts (Charts), Framer Motion (Animations), Lucide React (Icons).
+
+- Sensor Analytics (Vibration, Slope, Moisture, Rainfall)
+  Functionality: Deep-dive analysis for specific environmental factors.
+  Key Features: Real-time spectral analysis of vibrations and slope angle stability tracking.
+  Technologies used: React 19 (Hooks), Tailwind CSS (Glassmorphism layout).
+
+- 3D Terrain Map (Digital Twin)
+  Functionality: A 3D visualization of the monitored site.
+  Key Features: Procedural terrain generation with a "tech-wireframe" overlay to show ground movement.
+  Technologies used: Three.js, React Three Fiber (R3F), Custom Shaders.
+
+- GeoBot (AI Neural Assistant)
+  Functionality: An interactive AI chat interface to query system status and get safety recommendations.
+  Key Features: Natural Language Processing to explain complex sensor data to non-technical users.
+  Technologies used: FastAPI (Backend), Fetch API (Communication).
+
+- Emergency Alert System
+  Functionality: Immediate notification system for critical events.
+  Key Features: Red-alert "Danger Pulse" visual effect and a real emergency siren audio trigger.
+  Technologies used: Web Audio API (Siren), CSS3 Animations (Visual alerts).
+
+3. TECHNOLOGY STACK SUMMARY
+
+Frontend: Next.js 16 (App Router), TypeScript, React 19
+Styling: Vanilla CSS, Tailwind CSS
+3D Rendering: React Three Fiber, Three.js
+Animations: Framer Motion
+AI Model: TensorFlow, Keras (LSTM Architecture)
+Backend API: Python (FastAPI), Uvicorn
+Database/Auth: Firebase (Real-time DB + Authentication)
+
+4. WHY USE LSTM?
+Unlike simple threshold-based alerts, our LSTM (Long Short-Term Memory) neural network analyzes sequences of data over time. It recognizes patterns (like a slow increase in soil moisture followed by micro-vibrations) that human observers or simple algorithms would miss, providing a much higher prediction accuracy.

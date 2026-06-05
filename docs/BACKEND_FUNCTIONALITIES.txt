@@ -1,0 +1,96 @@
+# SHIELD Landslide Detection System - Backend Functionalities Documentation
+
+This document provides a detailed overview of the backend folder's structure, components, and functionalities within the SHIELD Landslide Detection project.
+
+---
+
+## 1. Directory Structure Overview
+The `backend` directory is the core processing hub of the system, responsible for data ingestion, machine learning inference, and serving the real-time dashboard.
+
+```text
+backend/
+├── datasets/            # Training data storage
+├── firmware/            # ESP32 Microcontroller code (C++)
+│   ├── espFinal/        # Production-ready firmware for MPU6050
+│   └── espMock/         # Mock firmware for testing without sensors
+├── lstm/                # Core ML & API implementation
+│   ├── api.py           # FastAPI Server (Main Entry Point)
+│   ├── train.py         # LSTM Model Training Script
+│   ├── data_generator.py # Synthetic Data Generator
+│   ├── model.py         # LSTM Architecture Definition
+│   ├── utils.py         # Data Preprocessing & Loading Utilities
+│   ├── dashboard.html   # Real-time monitoring UI
+│   ├── landslide_model.h5 # Pre-trained LSTM Model
+│   └── scaler.pkl       # Data Normalization Scaler
+├── scripts/             # Utility scripts
+│   └── simulate_esp32.py # Software simulation of ESP32 data transmission
+├── Dockerfile           # Containerization configuration
+└── requirements.txt     # Python dependencies
+```
+
+---
+
+## 2. Core Component Functionalities
+
+### A. FastAPI Server (`backend/lstm/api.py`)
+This is the heart of the backend. It serves multiple purposes:
+- **Data Ingestion**: Provides `/predict_realtime` (POST) to receive data from ESP32.
+- **Hybrid Prediction Logic**: 
+    - **Physics-Based Risk**: Calculates risk using raw thresholds:
+        - **Vibration**: Safe < 0.05 Hz, Warning > 0.08 Hz, Critical > 0.15 Hz.
+        - **Tilt Angle**: Safe < 5°, Warning > 8°, Critical > 15°.
+        - **Soil Moisture**: Safe < 50%, Warning > 65%, Critical > 80%.
+    - **AI-Based Prediction**: Uses the LSTM model to analyze 120-second sequences.
+    - **Blended Risk**: Combines AI (40%) and Physics (60%) for high-reliability alerts.
+- **Real-Time Buffering**: Maintains a `deque` (sliding window) of the last 120 sensor readings (approx. 2 minutes of data).
+- **GeoBot AI (`/chat`)**: A conversational agent that answers user queries. It interprets keywords like "risk", "status", "rainfall", "slope", and "vibration" to provide natural language updates based on current sensor state.
+- **Sensor Calibration**: Endpoint `/calibrate` allows the system to zero out tilt readings based on the current average, handling installation misalignments.
+
+### B. Machine Learning Pipeline (`backend/lstm/`)
+- **`model.py`**: Defines a 2-layer LSTM architecture:
+    - Layer 1: LSTM (50 units) + Dropout (0.2)
+    - Layer 2: LSTM (50 units) + Dropout (0.2)
+    - Dense (25 units, ReLU)
+    - Output: Dense (1 unit, Sigmoid) for binary hazard detection.
+- **`train.py`**: Handles the training lifecycle, including:
+    - Loading `sensor_data.csv`.
+    - Splitting data (80% train, 20% test).
+    - Saving the model as `landslide_model.h5` and the scaler as `scaler.pkl`.
+    - Generating `accuracy_graph.png` and `loss_graph.png`.
+- **`data_generator.py`**: Generates synthetic data with:
+    - **Normal State**: Low noise vibration, stable tilt (0-7°), moderate moisture (20-68%).
+    - **Hazard State**: High vibration (0.18g+), significant tilt (18°+), and saturated moisture (70-95%).
+- **`utils.py`**: Implements `DataLoader` using `MinMaxScaler` from Scikit-Learn to normalize data between 0 and 1.
+
+### C. Firmware (`backend/firmware/`)
+- **`espFinal.ino`**: Production code for ESP32. It reads from MPU6050 (Vibration/Tilt) and Soil Moisture sensors, formats the data as JSON, and transmits it via HTTP POST.
+- **`espMock.ino`**: Simulates sensor behavior for testing the connectivity between the ESP32 and the FastAPI server.
+
+### D. Simulation & Scripts
+- **`simulate_esp32.py`**: A Python script that mimics an ESP32 by sending HTTP POST requests to the backend, allowing for system testing without hardware.
+
+---
+
+## 3. Key API Endpoints
+
+| Endpoint | Method | Description |
+| :--- | :--- | :--- |
+| `/` | GET | Root check to verify API status. |
+| `/dashboard` | GET | Serves the HTML monitoring dashboard. |
+| `/live-data` | GET | Returns the latest single sensor reading and current risk. |
+| `/history` | GET | Returns the full buffer (120 points) for graph visualization. |
+| `/predict_realtime` | POST | Receives raw sensor data from ESP32 and triggers inference. |
+| `/calibrate` | POST | Zeros the tilt sensor based on current average values. |
+| `/chat` | POST | Endpoint for the GeoBot AI assistant. |
+
+---
+
+## 4. Technology Stack
+- **Framework**: FastAPI (Asynchronous Python Web Framework).
+- **Deep Learning**: TensorFlow / Keras (LSTM).
+- **Data Science**: NumPy, Pandas, Scikit-Learn.
+- **Microcontroller**: ESP32 (C++/Arduino).
+- **Communication**: HTTP/JSON.
+
+---
+*Generated by SHIELD Documentation Utility*

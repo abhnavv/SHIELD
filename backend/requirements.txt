@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+pydantic
+numpy
+pandas
+tensorflow
+tf-keras
+scikit-learn
+joblib
+h5py
+matplotlib

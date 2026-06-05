@@ -1,0 +1,42 @@
+PRESENTATION SLIDE OUTLINE: SHIELD PROJECT
+
+Slide 1: Title Slide
+- Title: SHIELD: AI-Powered Early Warning System
+- Subtitle: Real-Time Landslide Prediction using Deep Learning
+- Presented by: [Your Name]
+
+Slide 2: The Problem
+- Landslides cause thousands of deaths annually.
+- Property damage in the billions.
+- Current systems are reactive, not proactive.
+
+Slide 3: The Solution (SHIELD)
+- 24/7 Remote Monitoring using IoT sensors.
+- AI-Driven predictions (72-hour lead time).
+- Intuitive 3D visualization and AI Assistance.
+
+Slide 4: System Architecture
+- Sensors: Vibration, Tilt, Moisture.
+- Backend: Python FastAPI with LSTM Neural Core.
+- Frontend: Next.js 16 High-Performance Dashboard.
+
+Slide 5: The Dashboard (Functional Demo)
+- Live Charting (Recharts).
+- AI Risk Assessment Gauges.
+- Hardware Status (Battery/Signal).
+
+Slide 6: Deep Learning (LSTM)
+- Explanation: How our model "remembers" past patterns to predict future disasters.
+
+Slide 7: Interactive Features
+- GeoBot: Querying the system in plain English.
+- 3D Digital Twin: Seeing the terrain move in real-time.
+
+Slide 8: Future Roadmap
+- Satellite Data Integration.
+- Drone-based area mapping.
+- Multi-region scalability.
+
+Slide 9: Q&A / Thank You
+- Call to Action: "Securing tomorrow, today."
+- Contact Info.

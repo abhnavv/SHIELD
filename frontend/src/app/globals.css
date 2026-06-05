@@ -1,0 +1,65 @@
+@import "tailwindcss";
+
+:root {
+  --background: #050510;
+  --foreground: #ededed;
+  --card: rgba(20, 20, 35, 0.7);
+  --glass: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --primary: #00f3ff;
+  --secondary: #7000ff;
+  --danger: #ff0055;
+  --success: #00ff9d;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-glass: var(--glass);
+  --color-glass-border: var(--glass-border);
+  --color-primary: var(--primary);
+  --color-secondary: var(--secondary);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+  transition: background-color 0.5s ease;
+}
+
+/* Critical Alert FX */
+.critical-mode {
+  animation: shake 0.5s cubic-bezier(.36,.07,.19,.97) both infinite;
+  transform: translate3d(0, 0, 0);
+  backface-visibility: hidden;
+  perspective: 1000px;
+}
+
+@keyframes shake {
+  10%, 90% { transform: translate3d(-1px, 0, 0); }
+  20%, 80% { transform: translate3d(2px, 0, 0); }
+  30%, 50%, 70% { transform: translate3d(-4px, 0, 0); }
+  40%, 60% { transform: translate3d(4px, 0, 0); }
+}
+
+.danger-pulse {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 9999;
+  box-shadow: inset 0 0 100px rgba(255, 0, 85, 0);
+  animation: danger-pulse-red 2s infinite;
+}
+
+@keyframes danger-pulse-red {
+  0% { box-shadow: inset 0 0 50px rgba(255, 0, 85, 0.4); }
+  70% { box-shadow: inset 0 0 150px rgba(255, 0, 85, 0.1); }
+  100% { box-shadow: inset 0 0 50px rgba(255, 0, 85, 0.4); }
+}
